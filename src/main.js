@@ -36,12 +36,18 @@ function aimSun(){const P=cur.P,d=new V(...P.sun);if(st.view==='top'){d.x*=.35;d
 function setPlan(id){st.plan=id;const p=getPlan(id);if(cur)cur.g.visible=false;cur=p;p.g.visible=true;if(st.sp&&id==='a')p.buildTrees(1);species();
  const[x0,y0,x1,y1]=p.P.box,c=new V(p.X((x0+x1)/2),0,p.Z((y0+y1)/2));sun.target.position.copy(c);const h=Math.hypot(p.X(x1)-p.X(x0),p.Z(y1)-p.Z(y0))/2+.8,s=sun.shadow.camera;s.left=s.bottom=-h;s.right=s.top=h;s.near=4;s.far=36;s.updateProjectionMatrix();closeCard();setView(st.view)}
 function species(){const s=st.plan==='a'?st.sp:0;if(s)cur.buildTrees(1);cur.species[0].visible=!s;cur.species[1].visible=!!s;shadows()}
+// Closest camera in the given direction that keeps the whole plan inside the area left free by the buttons.
+function fitView(dir){text();const bare=q.has('bare'),W0=innerWidth,H0=innerHeight,s=$('#species'),short=H0<=480,mx=portrait()?10:24,top=bare?20:short?12:(s.hidden?$('#top'):s).getBoundingClientRect().bottom+10,bot=bare?H0-20:$('#views').getBoundingClientRect().top-(portrait()?56:14);
+ const k=Math.tan(cam.fov*Math.PI/360),a=W0/H0,L0=(mx/W0*2-1)*k*a,R0=-L0,T0=(1-top/H0*2)*k,B0=(1-bot/H0*2)*k;const rt=new V(0,1,0).cross(dir).normalize(),up=dir.clone().cross(rt);
+ let r1=-1e9,l1=1e9,t1=-1e9,b1=1e9;for(const v of cur.fit){const x=v.dot(rt),y=v.dot(up),c=v.dot(dir);r1=Math.max(r1,x+R0*c);l1=Math.min(l1,x+L0*c);t1=Math.max(t1,y+T0*c);b1=Math.min(b1,y+B0*c)}
+ const d=Math.max((r1-l1)/(R0-L0),(t1-b1)/(T0-B0)),sx=(r1-R0*d+l1-L0*d)/2,sy=(t1-T0*d+b1-B0*d)/2;
+ cam.position.copy(rt).multiplyScalar(sx).addScaledVector(up,sy).addScaledVector(dir,d);oc.target.copy(cam.position).addScaledVector(dir,-(cam.position.y-.8)/dir.y);const D=cam.position.distanceTo(oc.target);oc.maxDistance=D*1.35;cam.userData.fit=D}
 function setView(v){st.view=v;const p=cur,P=p.P;closeCard();const walk=v==='walk';p.full.visible=walk;p.cut.visible=!walk;oc.enabled=v==='orbit'||v==='top';
- if(v==='orbit'){const c=portrait()?P.camP:P.cam;cam.fov=portrait()?46:38;oc.enableRotate=true;oc.minPolarAngle=.05;oc.maxPolarAngle=1.5;oc.minDistance=1.2;oc.maxDistance=34;oc.screenSpacePanning=false;oc.target.set(p.X(c.t[0]),1.1,p.Z(c.t[1]));cam.position.copy(oc.target).add(new V(...c.off));
+ if(v==='orbit'){const c=portrait()?P.camP:P.cam;cam.fov=portrait()?46:38;oc.enableRotate=true;oc.minPolarAngle=.05;oc.maxPolarAngle=1.5;oc.minDistance=1.2;oc.screenSpacePanning=false;fitView(new V(...c.off).normalize());
   oc.touches={ONE:THREE.TOUCH.ROTATE,TWO:THREE.TOUCH.DOLLY_PAN};oc.mouseButtons={LEFT:THREE.MOUSE.ROTATE,MIDDLE:THREE.MOUSE.DOLLY,RIGHT:THREE.MOUSE.PAN}}
  if(v==='top'){const[x0,y0,x1,y1]=P.box,w=(x1-x0)*P.S,h=(y1-y0)*P.S,a=innerWidth/innerHeight,pt=q.has('bare')?0:150,k=1-pt*1.75/innerHeight;cam.fov=3.6;const H=Math.max(h/k,w/a)*1.07,d=H/2/Math.tan(cam.fov*Math.PI/360);oc.enableRotate=false;oc.minDistance=d*.12;oc.maxDistance=d*1.4;oc.screenSpacePanning=true;oc.minPolarAngle=0;oc.target.set(p.X((x0+x1)/2),0,p.Z((y0+y1)/2)+(pt?H*.012:0));cam.position.copy(oc.target).add(new V(0,d,d*.0001));
   oc.touches={ONE:THREE.TOUCH.PAN,TWO:THREE.TOUCH.DOLLY_PAN};oc.mouseButtons={LEFT:THREE.MOUSE.PAN,MIDDLE:THREE.MOUSE.DOLLY,RIGHT:THREE.MOUSE.PAN}}
- cam.userData.top=v==='top';sc.fog.near=v==='top'?1500:v==='orbit'?26:16;sc.fog.far=v==='top'?1900:74;cam.near=v==='top'?8:.05;cam.far=v==='top'?700:200;dome.visible=v!=='top';
+ cam.userData.top=v==='top';const fd=cam.userData.fit||20;sc.fog.near=v==='top'?1500:v==='orbit'?Math.max(26,fd*1.5):16;sc.fog.far=v==='top'?1900:v==='orbit'?Math.max(74,fd*3.2):74;cam.near=v==='top'?8:v==='orbit'?.4:.05;cam.far=v==='top'?700:200;dome.visible=v!=='top';
  if(walk){cam.fov=portrait()?66:58;const[a,b,c,d]=P.start;W.x=p.X(a);W.z=p.Z(b);W.yaw=Math.atan2(-(c-a),-(d-b));W.pitch=-.12;W.vx=W.vt=0}
  cam.updateProjectionMatrix();if(oc.enabled)oc.update();wallState=null;aimSun();shadows();text();viewHint();if(v==='draw')resetSheet()}
 let wallState=null;const tmp=new V();
@@ -84,4 +90,4 @@ bindUI();text();size();addEventListener('resize',size);
 if(q.has('bare'))document.body.classList.add('bare');
 const v0=q.get('view');
 Promise.all([mt.ready,envJob,skyJob]).then(()=>{st.view=['orbit','top','walk','draw'].includes(v0)?v0:'orbit';if(q.get('sp')==='2')st.sp=1;setPlan(st.plan);cam.updateMatrixWorld();requestAnimationFrame(loop);requestAnimationFrame(()=>requestAnimationFrame(()=>{$('#load').classList.add('done');window.__ready=true}))});
-window.__g={st,what,cam,oc,W,R,plans,project(k,i=0){const o=cur.pick.filter(p=>p.userData.k===k)[i];const v=o.position.clone().project(cam);return[(v.x+1)/2*innerWidth,(1-v.y)/2*innerHeight]},info:()=>({tri:R.info.render.triangles,calls:R.info.render.calls,PR,lodF,TIER,frames}),dirty(){dirty=3}};
+window.__g={L,fitPx:()=>{cam.updateMatrixWorld();let r=[1e9,1e9,-1e9,-1e9];for(const v of cur.fit){const p=v.clone().project(cam),x=(p.x+1)/2*innerWidth,y=(1-p.y)/2*innerHeight;r=[Math.min(r[0],x),Math.min(r[1],y),Math.max(r[2],x),Math.max(r[3],y)]}return r.map(Math.round)},st,what,cam,oc,W,R,plans,project(k,i=0){const o=cur.pick.filter(p=>p.userData.k===k)[i];const v=o.position.clone().project(cam);return[(v.x+1)/2*innerWidth,(1-v.y)/2*innerHeight]},info:()=>({tri:R.info.render.triangles,calls:R.info.render.calls,PR,lodF,TIER,frames}),dirty(){dirty=3}};

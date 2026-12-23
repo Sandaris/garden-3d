@@ -44,7 +44,7 @@ export function limb(pts,rad,seg=9,vs=.5){
 // One leaf blade along +Y, folded at the midrib. w: half-widths at 38% and 72% of length.
 function leaf(L,w1,w2,fold,curl,tone,cheap){const P=[],C=[],q=(x,y,z,c)=>{P.push(x,y,z);C.push(c*tone,c*tone,c*tone)};
  const y1=L*.38,y2=L*.74,z1=curl*.35,z2=curl*.8,o=[0,0,0,.72],a=[-w1,y1,z1+fold*w1,1],m=[0,y1,z1,.84],b=[w1,y1,z1+fold*w1,1],c=[-w2,y2,z2+fold*w2,1.06],n=[0,y2,z2,.9],d=[w2,y2,z2+fold*w2,1.06],t=[0,L,curl*1.2,1.04];
- const F=cheap?[o,d,c,c,d,t]:[o,m,a,o,b,m,a,m,c,m,n,c,m,b,n,b,d,n,c,n,t,n,d,t];for(const v of F)q(...v);return{P,C}}
+ const F=cheap?[o,b,a,a,b,d,a,d,c,c,d,t]:[o,m,a,o,b,m,a,m,c,m,n,c,m,b,n,b,d,n,c,n,t,n,d,t];for(const v of F)q(...v);return{P,C}}
 export function sprig(r,o){const gs=[];for(let i=0;i<o.n;i++){const f=leaf(o.L*(.8+r()*.4),o.w1,o.w2,o.fold??.35,-(o.curl??.2)*o.L*(.5+r()),.88+r()*.24,o.cheap),g=new THREE.BufferGeometry();
   g.setAttribute('position',new THREE.Float32BufferAttribute(f.P,3));g.setAttribute('color',new THREE.Float32BufferAttribute(f.C,3));
   const e=i===0&&o.n>4?.15:o.open*(.65+r()*.6);g.rotateX(-e);g.rotateY(i*2.4+r()*.5);g.translate(0,o.stem*(i/o.n),0);gs.push(g)}

@@ -34,11 +34,12 @@ export function makeMats(TIER,url){
   bark2:std({map:tex('leopard',1,1),roughness:.6}),
   leaf:foliage({}),frond:foliage({map:tex('frond',1,1,'png'),alphaTest:.3,alphaToCoverage:true,roughness:.6},.6),low:foliage({},.45,.35),blade:foliage({roughness:.75},.4,.0),
   chip:std({vertexColors:false,roughness:.8,flatShading:true,envMapIntensity:.8}),
+  core:std({color:0x456a24,roughness:1,envMapIntensity:.5}),
   dark:std({color:0x24381a,roughness:1,envMapIntensity:.4}),
  };
  m.frond.map.repeat.set(1,1);
  const c=document.createElement('canvas');c.width=c.height=64;const x=c.getContext('2d'),g=x.createRadialGradient(32,32,6,32,32,32);g.addColorStop(0,'rgba(18,14,8,.75)');g.addColorStop(.55,'rgba(18,14,8,.38)');g.addColorStop(1,'rgba(18,14,8,0)');x.fillStyle=g;x.fillRect(0,0,64,64);
- m.blob=new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(c),transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2});
+ m.blob=new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(c),transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-1});
  m.ready=Promise.all(jobs);return m}
 
 export function buildPlan(P,mt,TIER){
@@ -104,17 +105,21 @@ export function buildPlan(P,mt,TIER){
  const leafy=(sp,mat,list)=>inst(sp,mat,list);
  {const sp=sprig(R,{n:7,L:.052,w1:.011,w2:.013,open:1.05,stem:.03,curl:.25,cheap:!TIER}),list=[],core=[];
   P.shrubs.forEach(([x,y,r],i)=>{const rr=r*S,cy=rr*.92,cx=X(x),cz=Z(y),n=(TIER?620:380)*(rr/.26)**2|0;const hue=.232+R()*.025;
-   core.push(new THREE.IcosahedronGeometry(rr*.80,3).scale(1,1.02,1).translate(cx,cy,cz));
+   core.push(new THREE.IcosahedronGeometry(rr*.74,3).scale(1,1.02,1).translate(cx,cy,cz));
    for(let k=0;k<n;k++){const u=1-2*(k+.5)/n,a=k*2.39996+R()*.3,s=Math.sqrt(1-u*u),d=new V(Math.cos(a)*s,u,Math.sin(a)*s);if(u<-.86)continue;
     const b=noise(d.x*3+i*7,d.y*3,d.z*3),dep=.80+.13*b+R()*.08;const pos=new V(cx+d.x*rr*dep,Math.max(.02,cy+d.y*rr*dep*1.02),cz+d.z*rr*dep);const dd=d.clone().add(new V((R()-.5)*.8,.25+(R()-.5)*.6,(R()-.5)*.8)).normalize();
     list.push({m:mat4(pos,aim(dd,R()*6.3),.85+R()*.4),c:new THREE.Color().setHSL(hue+R()*.02,.62,(.24+.07*(dep-.8)*6+R()*.05)*(.72+.28*(u*.5+.5)))})}
    proxy('shrub',new THREE.SphereGeometry(rr,12,10),cx,cy,cz);blob(cx,cz,rr*1.25,rr*1.25);holes.push([x,y,r*.6,r*.6])});
-  leafy(sp,mt.leaf,list);add(strip(core),mt.dark,true);counts.shrub=P.shrubs.length}
+  leafy(sp,mt.leaf,list);add(strip(core),mt.core,true);counts.shrub=P.shrubs.length}
  if(P.cover){const sp=sprig(R,{n:7,L:.05,w1:.009,w2:.009,open:1.0,stem:.035,curl:.3,cheap:!TIER}),list=[],p=P.cover,cx=382,n=TIER?5200:3000;
   const edge=(x,y)=>{let m=1e9;for(let i=0,j=p.length-1;i<p.length;j=i++){const[a,b]=p[i],[c,d]=p[j],t=Math.max(0,Math.min(1,((x-a)*(c-a)+(y-b)*(d-b))/((c-a)**2+(d-b)**2)));m=Math.min(m,Math.hypot(x-a-t*(c-a),y-b-t*(d-b)))}return m};
-  add(ext(mp(p.map(([x,y])=>[382+(x-382)*.72,714+(y-714)*.96])),0,.11,.03),mt.dark,true);
   for(let i=0;i<n;i++){const x=358+R()*56,y=606+R()*214;if(!inside(p,x,y))continue;const e=Math.min(1,edge(x,y)/13),h=.05+.17*Math.sqrt(e)+.055*noise(x*.14,y*.14,1);
    const d=new V((x-cx)/22*(1-e)*1.2+(R()-.5)*.9,1,(R()-.5)*.9).normalize();list.push({m:mat4(new V(X(x),h*(.72+R()*.3),Z(y)),aim(d,R()*6.3),.9+R()*.5),c:new THREE.Color().setHSL(.212+R()*.03+.015*noise(x*.06,y*.06,8),.78,.27+.08*e+R()*.09)})}
+  // lower tiers: shaded inner leaves, then a skirt that leans out over the pebbles all the way round
+  for(let i=0;i<n*.55;i++){const x=358+R()*56,y=606+R()*214;if(!inside(p,x,y))continue;const e=Math.min(1,edge(x,y)/13);list.push({m:mat4(new V(X(x),.01+R()*(.03+.09*e),Z(y)),aim(new V((R()-.5)*1.6,.8,(R()-.5)*1.6).normalize(),R()*6.3),1+R()*.5),c:new THREE.Color().setHSL(.225+R()*.03,.70,.16+R()*.07)})}
+  for(let i=0,j=p.length-1;i<p.length;j=i++){const[a,b]=p[j],[c,d]=p[i],l=Math.hypot(c-a,d-b),k=Math.ceil(l*(TIER?9:6));let nx=(d-b)/l,ny=-(c-a)/l;if(inside(p,(a+c)/2+nx*2,(b+d)/2+ny*2)){nx=-nx;ny=-ny}
+   for(let q=0;q<k;q++){const t=R(),v=R(),o=-4.5*v+(R()-.5)*1.6,x=a+(c-a)*t+nx*o,y=b+(d-b)*t+ny*o;list.push({m:mat4(new V(X(x),.004+.085*v+R()*.02,Z(y)),aim(new V(nx*(1.1-v*.6)+(R()-.5)*.8,.45+v*.6,ny*(1.1-v*.6)+(R()-.5)*.8).normalize(),R()*6.3),.8+R()*.5),c:new THREE.Color().setHSL(.215+R()*.03,.74,.21+.08*v+R()*.07)})}}
+  for(let y=622;y<815;y+=16)blob(X(382),Z(y),.36,.24);
   leafy(sp,mt.low,list);proxy('cover',new THREE.BoxGeometry(44*S,.26,208*S),X(383),.13,Z(714));counts.cover=1}
  if(P.jasmine){const sp=sprig(R,{n:8,L:.066,w1:.012,w2:.0098,open:1.0,stem:.06,curl:.3,fold:.3,cheap:!TIER}),list=[],fl=[];
   const pet=sprig(R,{n:1,L:.021,w1:.006,w2:.009,open:1.25,stem:0,curl:.1,fold:.1}),f=[];for(let i=0;i<5;i++)f.push(pet.clone().rotateX(-1.2).rotateY(i*1.2566));const fg=merge(f);{const n=fg.attributes.normal;for(let i=0;i<n.count;i++)n.setXYZ(i,0,1,0)}
@@ -127,15 +132,17 @@ export function buildPlan(P,mt,TIER){
  const built=[false,false];
  const buildTrees=sp=>{if(built[sp])return;built[sp]=true;const T=rng(sp?91:33),wood=[],L=[],par=species[sp];
   P.trees.forEach(([x,y,r],ti)=>{const cx=X(x),cz=Z(y),rr=r*S*.80,H=(sp?4.3:4.4)*(.95+T()*.12),tr=.048+T()*.008,at=(a,b,c)=>new V(cx+a,b,cz+c),w=()=>(T()-.5);
-   if(!sp){// Tristaniopsis obovata: straight trunk, dense upright oval crown
-    const lean=[w()*.12,w()*.12],tp=t=>at(lean[0]*Math.sin(t*2.4)+w()*.012,t*H*.93,lean[1]*Math.sin(t*2+1)+w()*.012-.84*lean[1]);
-    const pts=[0,.12,.28,.45,.62,.8,1].map(tp);pts[0]=at(0,-.03,0);wood.push(limb(pts,[tr*1.45,tr*1.02,tr*.92,tr*.7,tr*.45,tr*.12],12,.55));const cv=new THREE.CatmullRomCurve3(pts);
-    const nb=36;for(let i=0;i<nb;i++){const t=i/(nb-1),b=cv.getPoint(.36+.60*t),a=i*2.4+T()*.5,env=rr*(.55+.45*Math.sin(Math.PI*Math.min(1,(t*.86+.16))))*(t>.8?1-(t-.8)*2.2:1),up=.18+.45*t+T()*.18,e=new V(b.x+Math.cos(a)*env*.92,b.y+up,b.z+Math.sin(a)*env*.92),m=b.clone().lerp(e,.5);m.y-=.03;
-      wood.push(limb([b,m,e],[tr*.30*(1.1-t*.6),tr*.17,tr*.06],5,.5));
-      const n=(TIER?72:52);for(let k=0;k<n;k++){const u=Math.pow(T(),.55),p=b.clone().lerp(e,.25+.75*u),j=.25*(1-.25*t);const o=new V(w()+w(),(w()+w())*.8,w()+w()).multiplyScalar(j*1.05);p.add(o);
-       const dx=p.x-cx,dz=p.z-cz,rd=Math.hypot(dx,dz),lim=rr*1.0;if(rd>lim){const f=lim*(.9+T()*.1)/rd;p.x=cx+dx*f;p.z=cz+dz*f}
-       const q=Math.min(1,rd/rr),d=new V(dx/rr+w()*.7,.55+w()*.7,dz/rr+w()*.7).normalize(),yy=(p.y-H*.36)/(H*.66),young=T()<.07;
-       L.push({m:mat4(p,aim(d,T()*6.3),.85+T()*.4),c:new THREE.Color().setHSL(young?.12+T()*.06:.245+T()*.035,young?.5:.50,(young?.30:.15+.10*q*(.5+.5*yy)+T()*.05))})}}
+   if(!sp){// Tristaniopsis obovata: forking trunk, bushy crown of separate leaf masses (habit checked on NParks Flora & Fauna Web)
+    const h=H*[.90,1.0,.84,.95,.80][ti%5],la=T()*6.28,lk=.06+T()*.14,ax=t=>[Math.cos(la)*lk*t*t+Math.sin(t*5+ti)*.025,Math.sin(la)*lk*t*t+Math.cos(t*4+ti)*.025],on=t=>{const q=ax(t),o=ax(0);return at(q[0]-o[0],t*h,q[1]-o[1])};
+    const fk=.34+T()*.12,F=on(fk);const base=on(0);base.y=-.03;wood.push(limb([base,on(fk*.33),on(fk*.66),F],[tr*1.5,tr*1.08,tr*.98,tr*.92],14,.55));
+    const nl=2+(ti+1)%2,la0=T()*6.28,leads=[];for(let i=0;i<nl;i++){const a=la0+i/nl*6.283+w()*.6,sp0=rr*(.20+T()*.16),top=i?.74+T()*.14:.93,p1=on((fk+top)*.5).add(new V(Math.cos(a)*sp0,0,Math.sin(a)*sp0)),p2=on(top).add(new V(Math.cos(a)*sp0*.9+w()*.08,0,Math.sin(a)*sp0*.9+w()*.08));
+     wood.push(limb([F.clone().add(new V(0,-.06,0)),p1,p2],[tr*(i?.66:.80),tr*.44,tr*.13],8,.55));leads.push({c:new THREE.CatmullRomCurve3([F,p1,p2]),top})}
+    const nc=19+(T()*5|0),lo=fk+.07;for(let i=0;i<nc;i++){const t=i/(nc-1),last=i===nc-1,env=Math.pow(Math.sin(Math.PI*(.20+.66*t)),.8),a=i*2.4+w()*1.1,rad=last?.04:rr*env*(.30+T()*.50),cr=rr*(.24+T()*.26)*(last?.95:.72+.34*env),yy=h*(lo+(.955-lo)*t)+w()*.34,cen=on(yy/h).add(new V(Math.cos(a)*rad,0,Math.sin(a)*rad));
+     const ld=leads.reduce((m,l)=>{const q=l.c.getPoint(Math.max(.04,Math.min(.95,(yy/h-.10-fk)/(l.top-fk))));return !m||q.distanceTo(cen)<m.distanceTo(cen)?q:m},null),mid=ld.clone().lerp(cen,.55);mid.y-=.04;wood.push(limb([ld,mid,cen],[tr*.36,tr*.24,tr*.10],6,.5));
+     for(let k=0;k<4;k++){const b=T()*6.28,e=cen.clone().add(new V(Math.cos(b)*cr*.8,cr*(.1+T()*.55),Math.sin(b)*cr*.8));wood.push(limb([cen.clone().lerp(mid,.25),cen.clone().lerp(e,.5),e],[tr*.12,tr*.08,tr*.03],4,.5))}
+     const n=(TIER?230:155)*(cr/(rr*.5))**2|0,ph=T()*20;for(let k=0;k<n;k++){const u=1-1.72*Math.pow(T(),.85),b=T()*6.283,q=Math.sqrt(1-u*u),d=new V(Math.cos(b)*q,u,Math.sin(b)*q),z=cr*(.40+.62*Math.sqrt(T())+(T()<.14?.45*T():0)+.42*noise(d.x*2.2+ph,d.y*2.2,d.z*2.2)),p=cen.clone().add(new V(d.x*z,d.y*z*.92,d.z*z)),dx=p.x-cx,dz=p.z-cz,rd=Math.hypot(dx,dz),lim=rr*1.18;if(rd>lim){const f=lim*(.88+T()*.12)/rd;p.x=cx+dx*f;p.z=cz+dz*f}
+      const dd=new V(d.x*.9+w()*.8,.35+d.y*.5+w()*.7,d.z*.9+w()*.8).normalize(),young=u>.2&&T()<.05;
+      L.push({m:mat4(p,aim(dd,T()*6.3),.82+T()*.4),c:new THREE.Color().setHSL(young?.13+T()*.05:.250+T()*.035,young?.46:.50,(young?.28:.115+.105*(u*.5+.5)+.03*(z/cr)*t+T()*.045))})}}
    }else{// Caesalpinia ferrea: clear mottled trunk, spreading flat-topped feathery crown
     const f0=at(w()*.05,H*.40,w()*.05);wood.push(limb([at(0,-.03,0),at(w()*.03,H*.2,w()*.03),f0],[tr*1.5,tr*1.05,tr*.95],14,.8));
     const nl=5;for(let i=0;i<nl;i++){const a=i/nl*6.283+T()*.5,m=at(Math.cos(a)*rr*(.22+T()*.12),H*(.56+T()*.08),Math.sin(a)*rr*(.22+T()*.12)),e=at(Math.cos(a)*rr*.62,H*(.80+T()*.06),Math.sin(a)*rr*.62);wood.push(limb([f0.clone().add(new V(0,-.05,0)),m,e],[tr*.72,tr*.46,tr*.2],9,.8));
@@ -154,11 +161,15 @@ export function buildPlan(P,mt,TIER){
  const hs=mp(P.house);add(ext(hs,0,3.1,.01),mt.house,true,true,full);add(ext(hs,0,.16,.01),mt.house,true,true,cut);
  {const c=document.createElement('canvas');c.width=1024;c.height=256;const x=c.getContext('2d');x.fillStyle='#8d877a';x.textAlign='center';x.textBaseline='middle';x.font='600 120px system-ui,sans-serif';
   const dec=(t,cx,cy,w,y,rot,par)=>{x.clearRect(0,0,1024,256);x.fillText(t,512,128,1000);const k=document.createElement('canvas');k.width=1024;k.height=256;k.getContext('2d').drawImage(c,0,0);const tx=new THREE.CanvasTexture(k);tx.colorSpace=THREE.SRGBColorSpace;tx.anisotropy=8;const m=new THREE.Mesh(new THREE.PlaneGeometry(w,w/4).rotateX(-Math.PI/2).rotateY(rot),new THREE.MeshBasicMaterial({map:tx,transparent:true,depthWrite:false,opacity:.8}));m.position.set(X(cx),y,Z(cy));par.add(m)};
-  if(isA)dec('House  房屋',775,500,3.4,.165,0,cut);else{dec('House  房屋',165,600,3.2,.165,Math.PI/2,cut);dec('Washing Area',310,292,1.35,.03,0,g)}}
+  if(isA)dec('House  房屋',775,500,3.4,.165,0,cut);else{dec('House  房屋',209,600,3.2,.165,Math.PI/2,cut);dec('Washing Area',310,292,1.35,.03,0,g)}}
  const walls=P.walls.map(w=>{const q=mp(w.p),n=new V(w.n[0],0,w.n[1]).normalize(),hi=add(ext(q,0,1.6,.012),mt.plaster),lo=add(ext(q,0,.16,.012),mt.plaster);const c=q.reduce((a,b)=>[a[0]+b[0]/4,a[1]+b[1]/4],[0,0]);return{hi,lo,n,c:new V(c[0],0,c[1])}});
  // ---------- contact shade
  {const q=new Q(),fx=new Q().setFromAxisAngle(new V(1,0,0),-Math.PI/2);inst(new THREE.PlaneGeometry(2,2),mt.blob,blobs.map(([x,z,a,b,r])=>({m:mat4(new V(x,.02,z),q.setFromAxisAngle(Y,r).clone().multiply(fx),new V(a,b,1))})),false,false).renderOrder=1}
  const pt=(x,z)=>[x/S+P.ox,z/S+P.oy];
  const groundAt=(x,z)=>{const[a,b]=pt(x,z);if(P.lawn&&inside(P.lawn,a,b))return'lawn';if((P.soil||[]).some(p=>inside(p,a,b)))return'soil';if(P.washing&&inside(P.washing,a,b))return'washing';if(inside(P.house,a,b))return'house';if(P.id==='b'&&b>898&&inside(P.pebble[0],a,b))return'carporch';if(P.pebble.some(p=>inside(p,a,b)))return'pebble';return null};
  const canWalk=(x,z)=>{const[a,b]=pt(x,z);return P.walk.some(p=>inside(p,a,b))&&!P.trees.some(t=>Math.hypot(a-t[0],b-t[1])*S<.2)&&!P.brown.some(t=>Math.hypot(a-t[0],b-t[1])*S<Math.max(t[2],t[3])*S+.12)&&!P.shrubs.some(t=>Math.hypot(a-t[0],b-t[1])*S<t[2]*S+.1)};
- return{P,g,full,cut,walls,species,buildTrees,pick,counts,X,Z,groundAt,canWalk}}
+ // outline points that the opening 3D view must keep on screen: garden, washing area, house slab and crowns
+ const fit=[];for(const[a,b]of[...P.walls.flatMap(w=>w.p),...P.house,...P.pebble.flat(),...(P.lawn||[]),...(P.washing||[])])fit.push(new V(X(a),0,Z(b)));
+ for(const w of P.walls)for(const[a,b]of w.p)fit.push(new V(X(a),1.6,Z(b)));
+ for(const[a,b,r]of P.trees)for(let i=0;i<8;i++)for(const y of[1.4,4.85])fit.push(new V(X(a)+Math.cos(i*.785)*r*S*1.1,y,Z(b)+Math.sin(i*.785)*r*S*1.1));
+ return{fit,P,g,full,cut,walls,species,buildTrees,pick,counts,X,Z,groundAt,canWalk}}
