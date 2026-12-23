@@ -32,8 +32,9 @@ const plans={};let cur,dirty=3,wide=true;
 const portrait=()=>innerHeight>innerWidth*1.05;
 function getPlan(id){return plans[id]||(plans[id]=(()=>{const p=buildPlan(id==='a'?A:B,mt,TIER);p.g.visible=false;sc.add(p.g);return p})())}
 function shadows(){R.shadowMap.needsUpdate=true;dirty=3}
+function aimSun(){const P=cur.P,d=new V(...P.sun);if(st.view==='top'){d.x*=.35;d.z*=.35}sun.position.copy(sun.target.position).addScaledVector(d.normalize(),20)}
 function setPlan(id){st.plan=id;const p=getPlan(id);if(cur)cur.g.visible=false;cur=p;p.g.visible=true;if(st.sp&&id==='a')p.buildTrees(1);species();
- const[x0,y0,x1,y1]=p.P.box,d=new V(...p.P.sun).normalize(),c=new V(p.X((x0+x1)/2),0,p.Z((y0+y1)/2));sun.target.position.copy(c);sun.position.copy(c).addScaledVector(d,20);const h=Math.hypot(p.X(x1)-p.X(x0),p.Z(y1)-p.Z(y0))/2+.8,s=sun.shadow.camera;s.left=s.bottom=-h;s.right=s.top=h;s.near=4;s.far=36;s.updateProjectionMatrix();closeCard();setView(st.view)}
+ const[x0,y0,x1,y1]=p.P.box,c=new V(p.X((x0+x1)/2),0,p.Z((y0+y1)/2));sun.target.position.copy(c);const h=Math.hypot(p.X(x1)-p.X(x0),p.Z(y1)-p.Z(y0))/2+.8,s=sun.shadow.camera;s.left=s.bottom=-h;s.right=s.top=h;s.near=4;s.far=36;s.updateProjectionMatrix();closeCard();setView(st.view)}
 function species(){const s=st.plan==='a'?st.sp:0;if(s)cur.buildTrees(1);cur.species[0].visible=!s;cur.species[1].visible=!!s;shadows()}
 function setView(v){st.view=v;const p=cur,P=p.P;closeCard();const walk=v==='walk';p.full.visible=walk;p.cut.visible=!walk;oc.enabled=v==='orbit'||v==='top';
  if(v==='orbit'){const c=portrait()?P.camP:P.cam;cam.fov=portrait()?46:38;oc.enableRotate=true;oc.minPolarAngle=.05;oc.maxPolarAngle=1.5;oc.minDistance=1.2;oc.maxDistance=34;oc.screenSpacePanning=false;oc.target.set(p.X(c.t[0]),1.1,p.Z(c.t[1]));cam.position.copy(oc.target).add(new V(...c.off));
@@ -42,7 +43,7 @@ function setView(v){st.view=v;const p=cur,P=p.P;closeCard();const walk=v==='walk
   oc.touches={ONE:THREE.TOUCH.PAN,TWO:THREE.TOUCH.DOLLY_PAN};oc.mouseButtons={LEFT:THREE.MOUSE.PAN,MIDDLE:THREE.MOUSE.DOLLY,RIGHT:THREE.MOUSE.PAN}}
  cam.userData.top=v==='top';sc.fog.near=v==='top'?1500:v==='orbit'?26:16;sc.fog.far=v==='top'?1900:74;cam.near=v==='top'?8:.05;cam.far=v==='top'?700:200;dome.visible=v!=='top';
  if(walk){cam.fov=portrait()?66:58;const[a,b,c,d]=P.start;W.x=p.X(a);W.z=p.Z(b);W.yaw=Math.atan2(-(c-a),-(d-b));W.pitch=-.12;W.vx=W.vt=0}
- cam.updateProjectionMatrix();if(oc.enabled)oc.update();wallState=null;shadows();text();viewHint();if(v==='draw')resetSheet()}
+ cam.updateProjectionMatrix();if(oc.enabled)oc.update();wallState=null;aimSun();shadows();text();viewHint();if(v==='draw')resetSheet()}
 let wallState=null;const tmp=new V();
 function wallCut(){const s=cur.walls.map(w=>st.view==='walk'?1:st.view==='top'?0:(tmp.copy(cam.position).sub(w.c).dot(w.n)<0?1:0));const k=s.join();if(k!==wallState){wallState=k;cur.walls.forEach((w,i)=>{w.hi.visible=!!s[i];w.lo.visible=!s[i]});shadows()}}
 // ---- walking

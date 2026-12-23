@@ -21,7 +21,7 @@ export function makeMats(TIER,url){
     .replace('#include <opaque_fragment>',`{float bk=pow(clamp(dot(normalize(-vViewPosition),sunV)*.5+.5,0.,1.),2.);outgoingLight+=diffuseColor.rgb*vec3(1.05,1.1,.45)*(.12+bk*.6)*${trans.toFixed(2)};}\n#include <opaque_fragment>`)};
   m.customProgramCacheKey=()=>'fol'+trans+sway+(o.map?1:0);return m};
  const m={uni,
-  grass:std({map:tex('grass',.8,1),normalMap:tex('grass_n',.8),roughness:.95,color:0xc6dc8c,envMapIntensity:.7}),
+  grass:std({map:tex('grass',.8,1),normalMap:tex('grass_n',.8),roughness:.95,color:0xe2ee9e,envMapIntensity:.8}),
   peb:std({map:tex('gravel',1.15,1),normalMap:tex('gravel_n',1.15),roughness:.92,envMapIntensity:.7}),
   soil:std({map:tex('gravel',1.6,1),normalMap:tex('gravel_n',1.6),roughness:1,color:0x7a5c42}),
   conc:std({map:tex('conc',.9,1),normalMap:tex('conc_n',.9),vertexColors:true,roughness:.85,envMapIntensity:.8}),
@@ -98,7 +98,7 @@ export function buildPlan(P,mt,TIER){
    const k=.5,t=1.12;b.setAttribute('color',new THREE.Float32BufferAttribute([k,k,k,k,k,k,.95,.95,.9,k,k,k,.95,.95,.9,.95,.95,.9,.95,.95,.9,.95,.95,.9,t,t,t],3));b.setAttribute('normal',new THREE.Float32BufferAttribute(Array(9).fill([0,1,0]).flat(),3));b.rotateY(a);b.translate((R()-.5)*.05,0,(R()-.5)*.05);gs.push(b)}
   const geo=merge(gs),list=[],den=TIER?1300:560,n=(497-286)*(822-124)*S*S*den|0,q=new Q();
   for(let i=0;i<n;i++){const x=286+R()*212,y=124+R()*698;if(!inside(P.lawn,x,y))continue;const v=noise(x*.035,y*.035,3)*.5+.5,s=(.8+R()*.5)*(TIER?1:1.35);
-   list.push({m:mat4(new V(X(x),.008,Z(y)),q.setFromAxisAngle(Y,R()*6.28),s),c:new THREE.Color().setHSL(.226+.018*v+R()*.012,.52,.27+.03*(1-v)+R()*.04)})}
+   list.push({m:mat4(new V(X(x),.008,Z(y)),q.setFromAxisAngle(Y,R()*6.28),s),c:new THREE.Color().setHSL(.217+.014*v+R()*.012,.50,.325+.025*(1-v)+R()*.04)})}
   const m=inst(geo,mt.blade,list,false);m.userData.lod=1}
  // ---------- bushes
  const leafy=(sp,mat,list)=>inst(sp,mat,list);
@@ -116,17 +116,17 @@ export function buildPlan(P,mt,TIER){
   for(let i=0;i<n;i++){const x=358+R()*56,y=606+R()*214;if(!inside(p,x,y))continue;const e=Math.min(1,edge(x,y)/13),h=.05+.17*Math.sqrt(e)+.055*noise(x*.14,y*.14,1);
    const d=new V((x-cx)/22*(1-e)*1.2+(R()-.5)*.9,1,(R()-.5)*.9).normalize();list.push({m:mat4(new V(X(x),h*(.72+R()*.3),Z(y)),aim(d,R()*6.3),.9+R()*.5),c:new THREE.Color().setHSL(.212+R()*.03+.015*noise(x*.06,y*.06,8),.78,.27+.08*e+R()*.09)})}
   leafy(sp,mt.low,list);proxy('cover',new THREE.BoxGeometry(44*S,.26,208*S),X(383),.13,Z(714));counts.cover=1}
- if(P.jasmine){const sp=sprig(R,{n:8,L:.085,w1:.015,w2:.012,open:1.0,stem:.06,curl:.3,fold:.3,cheap:!TIER}),list=[],fl=[];
+ if(P.jasmine){const sp=sprig(R,{n:8,L:.066,w1:.012,w2:.0098,open:1.0,stem:.06,curl:.3,fold:.3,cheap:!TIER}),list=[],fl=[];
   const pet=sprig(R,{n:1,L:.021,w1:.006,w2:.009,open:1.25,stem:0,curl:.1,fold:.1}),f=[];for(let i=0;i<5;i++)f.push(pet.clone().rotateX(-1.2).rotateY(i*1.2566));const fg=merge(f);{const n=fg.attributes.normal;for(let i=0;i<n.count;i++)n.setXYZ(i,0,1,0)}
-  P.jasmine.forEach(([x,y])=>{const cx=X(x),cz=Z(y);for(let i=0;i<(TIER?130:85);i++){const a=R()*6.28,t=Math.sqrt(R()),h=.10+.36*(1-t*t*.65)*(.45+.55*R()),rr=.155*t,d=new V(Math.cos(a)*t,.75,Math.sin(a)*t).normalize();
+  P.jasmine.forEach(([x,y])=>{const cx=X(x),cz=Z(y);for(let i=0;i<(TIER?130:85);i++){const a=R()*6.28,t=Math.sqrt(R()),h=.10+.36*(1-t*t*.65)*(.45+.55*R()),rr=.112*t,d=new V(Math.cos(a)*t,.75,Math.sin(a)*t).normalize();
     list.push({m:mat4(new V(cx+Math.cos(a)*rr,h,cz+Math.sin(a)*rr),aim(d,R()*6.3),.8+R()*.4),c:new THREE.Color().setHSL(.30+R()*.03,.55,.13+.10*h/.46+R()*.03)});
-    if(i%9===0){const o=new V(cx+Math.cos(a)*(rr+.02),.34+.17*(1-t*t)+R()*.03,cz+Math.sin(a)*(rr+.02));fl.push({m:mat4(o,aim(new V(Math.cos(a)*t*.6,1,Math.sin(a)*t*.6).normalize(),R()*6),1.15),c:C(0xffffff)})}}
+    if(i%9===0){const o=new V(cx+Math.cos(a)*(rr+.02),.34+.17*(1-t*t)+R()*.03,cz+Math.sin(a)*(rr+.02));fl.push({m:mat4(o,aim(new V(Math.cos(a)*t*.6,1,Math.sin(a)*t*.6).normalize(),R()*6),1.05),c:C(0xffffff)})}}
    proxy('jasmine',new THREE.CylinderGeometry(.18,.16,.5,10),cx,.25,cz);blob(cx,cz,.24,.24)});
   leafy(sp,mt.leaf,list);inst(fg,mt.low,fl,false);counts.jasmine=P.jasmine.length}
  // ---------- trees
  const built=[false,false];
  const buildTrees=sp=>{if(built[sp])return;built[sp]=true;const T=rng(sp?91:33),wood=[],L=[],par=species[sp];
-  P.trees.forEach(([x,y,r],ti)=>{const cx=X(x),cz=Z(y),rr=r*S,H=(sp?4.3:4.4)*(.95+T()*.12),tr=.048+T()*.008,at=(a,b,c)=>new V(cx+a,b,cz+c),w=()=>(T()-.5);
+  P.trees.forEach(([x,y,r],ti)=>{const cx=X(x),cz=Z(y),rr=r*S*.88,H=(sp?4.3:4.4)*(.95+T()*.12),tr=.048+T()*.008,at=(a,b,c)=>new V(cx+a,b,cz+c),w=()=>(T()-.5);
    if(!sp){// Tristaniopsis obovata: straight trunk, dense upright oval crown
     const lean=[w()*.12,w()*.12],tp=t=>at(lean[0]*Math.sin(t*2.4)+w()*.012,t*H*.93,lean[1]*Math.sin(t*2+1)+w()*.012-.84*lean[1]);
     const pts=[0,.12,.28,.45,.62,.8,1].map(tp);pts[0]=at(0,-.03,0);wood.push(limb(pts,[tr*1.45,tr*1.02,tr*.92,tr*.7,tr*.45,tr*.12],12,.55));const cv=new THREE.CatmullRomCurve3(pts);
