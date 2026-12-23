@@ -23,7 +23,7 @@ button:focus-visible{outline:3px solid #1c64c8;outline-offset:2px}
 #load{position:fixed;inset:0;z-index:4;background:#e9ece2;display:grid;place-content:center;justify-items:center;gap:16px;font-size:19px;transition:opacity .5s,visibility .5s}#load.done{opacity:0;visibility:hidden}#load i{width:44px;height:44px;border-radius:50%;border:4px solid #b9c7ab;border-top-color:var(--leaf);animation:s 1s linear infinite}@keyframes s{to{transform:rotate(1turn)}}
 .bare #top,.bare #bot,.bare #species{display:none!important}
 @media(max-width:380px){button{padding:0 10px}#plans button{font-size:15.5px}#species{font-size:14px}}
-@media(max-height:480px){#est{display:none}#species{top:10px;left:350px}#views button{min-height:46px}#pad{max-width:none;position:absolute;bottom:0}}
+@media(max-height:480px){#est{position:fixed;left:10px;bottom:10px;max-width:170px;font-size:12.5px}#species{top:10px;left:350px}#views button{min-height:46px}#pad{max-width:none;position:absolute;bottom:0}}
 @media(prefers-reduced-motion:reduce){*{animation-duration:2s!important;transition:none!important}}
 </style></head><body>
 <canvas id="c" aria-label="3D garden"></canvas>
