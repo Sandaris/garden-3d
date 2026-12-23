@@ -32,7 +32,7 @@ export function makeMats(TIER,url){
   base:std({color:0xcfc8b8,roughness:1,envMapIntensity:.7}),
   bark1:std({map:tex('bark',1,1),normalMap:tex('bark_n',1),color:0xffd9bd,roughness:.85}),
   bark2:std({map:tex('leopard',1,1),roughness:.6}),
-  leaf:foliage({}),frond:foliage({map:tex('frond',1,1,'png'),alphaTest:.42,roughness:.6},.6),low:foliage({},.45,.35),blade:foliage({roughness:.75},.4,.0),
+  leaf:foliage({}),frond:foliage({map:tex('frond',1,1,'png'),alphaTest:.3,alphaToCoverage:true,roughness:.6},.6),low:foliage({},.45,.35),blade:foliage({roughness:.75},.4,.0),
   chip:std({vertexColors:false,roughness:.8,flatShading:true,envMapIntensity:.8}),
   dark:std({color:0x24381a,roughness:1,envMapIntensity:.4}),
  };
@@ -138,10 +138,10 @@ export function buildPlan(P,mt,TIER){
        L.push({m:mat4(p,aim(d,T()*6.3),.85+T()*.4),c:new THREE.Color().setHSL(young?.12+T()*.06:.245+T()*.035,young?.5:.50,(young?.30:.15+.10*q*(.5+.5*yy)+T()*.05))})}}
    }else{// Caesalpinia ferrea: clear mottled trunk, spreading flat-topped feathery crown
     const f0=at(w()*.05,H*.40,w()*.05);wood.push(limb([at(0,-.03,0),at(w()*.03,H*.2,w()*.03),f0],[tr*1.5,tr*1.05,tr*.95],14,.8));
-    const nl=5;for(let i=0;i<nl;i++){const a=i/nl*6.283+T()*.5,m=at(Math.cos(a)*rr*.28,H*.60,Math.sin(a)*rr*.28),e=at(Math.cos(a)*rr*.62,H*(.80+T()*.06),Math.sin(a)*rr*.62);wood.push(limb([f0.clone().add(new V(0,-.05,0)),m,e],[tr*.72,tr*.46,tr*.2],9,.8));
-     for(let j=0;j<5;j++){const b=a+(j-2)*.42+w()*.2,rad=rr*(j%2?.96:.55)*(.85+T()*.15),s=m.clone().lerp(e,.35+T()*.6),t=at(Math.cos(b)*rad,H*(.90+T()*.07)-rad*rad*.12,Math.sin(b)*rad);wood.push(limb([s,s.clone().lerp(t,.5).add(new V(0,.03,0)),t],[tr*.22,tr*.13,tr*.05],5,.8));
-      const n=TIER?44:26;for(let k=0;k<n;k++){const p=s.clone().lerp(t,.3+.75*T()).add(new V(w()*.34,w()*.26,w()*.34)),dx=p.x-cx,dz=p.z-cz,rd=Math.hypot(dx,dz);if(rd>rr*.93){p.x=cx+dx*rr*.9/rd;p.z=cz+dz*rr*.9/rd}
-       const c=T()*6.28,d=new V(Math.cos(c)+dx/rr*.8,.55+w()*.8,Math.sin(c)+dz/rr*.8).normalize();L.push({m:mat4(p,aim(d,T()*6.3),.8+T()*.45),c:new THREE.Color().setHSL(.2,.15,.62+.25*T()+.2*Math.max(0,(p.y/H-.8)*3))})}}}
+    const nl=5;for(let i=0;i<nl;i++){const a=i/nl*6.283+T()*.5,m=at(Math.cos(a)*rr*(.22+T()*.12),H*(.56+T()*.08),Math.sin(a)*rr*(.22+T()*.12)),e=at(Math.cos(a)*rr*.62,H*(.80+T()*.06),Math.sin(a)*rr*.62);wood.push(limb([f0.clone().add(new V(0,-.05,0)),m,e],[tr*.72,tr*.46,tr*.2],9,.8));
+     for(let j=0;j<5;j++){const b=a+(j-2)*.42+w()*.2,rad=rr*(j%2?.96:.55)*(.85+T()*.15),s=m.clone().lerp(e,.35+T()*.6),t=at(Math.cos(b)*rad,H*(.925+T()*.05)-rad*rad*.42,Math.sin(b)*rad);wood.push(limb([s,s.clone().lerp(t,.5).add(new V(0,.03,0)),t],[tr*.22,tr*.13,tr*.05],5,.8));
+      const n=TIER?44:26;for(let k=0;k<n;k++){const p=s.clone().lerp(t,.62+.45*T()).add(new V(w()*.36,w()*.13,w()*.36)),dx=p.x-cx,dz=p.z-cz,rd=Math.hypot(dx,dz);if(rd>rr*.93){p.x=cx+dx*rr*.9/rd;p.z=cz+dz*rr*.9/rd}
+       const c=T()*6.28,d=new V(Math.cos(c)+dx/rr*.8,.28+w()*.6,Math.sin(c)+dz/rr*.8).normalize();L.push({m:mat4(p,aim(d,T()*6.3),.8+T()*.45),c:new THREE.Color().setHSL(.17,.25,.70+.25*T()+.2*Math.max(0,(p.y/H-.8)*3))})}}}
    }
    proxy('tree',new THREE.CylinderGeometry(rr*.95,rr*.8,H*.62,12),cx,H*.69,cz);proxy('tree',new THREE.CylinderGeometry(.11,.11,H*.4,8),cx,H*.2,cz);blob(cx,cz,.24,.24)});
   add(merge(wood),sp?mt.bark2:mt.bark1,true,true,par);
